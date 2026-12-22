@@ -1,0 +1,270 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../server/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  RESTRICTED
+  SUSPENDED
+}
+
+enum InvestmentStatus {
+  PENDING
+  AWAITING_PAYMENT
+  ACTIVE
+  MATURED
+  COMPLETED
+  CANCELLED
+}
+
+enum TransactionType {
+  INVESTMENT
+  RETURN
+  WITHDRAWAL
+  REFUND
+  FEE
+}
+
+enum TransactionStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  DETECTED
+  CONFIRMING
+  CONFIRMED
+  FAILED
+  EXPIRED
+}
+
+enum WithdrawalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAID
+  CANCELLED
+}
+
+model User {
+  id           String            @id @default(cuid())
+  fullName     String
+  email        String            @unique
+  passwordHash String
+  role         Role              @default(USER)
+  status       AccountStatus     @default(ACTIVE)
+  investments  Investment[]
+  transactions Transaction[]
+  withdrawals  Withdrawal[]
+  notifications Notification[]
+  tickets      SupportTicket[]
+  supportMessages SupportMessage[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model InvestmentPlan {
+  id                  String             @id @default(cuid())
+  name                String
+  minimumAmountUsd    Decimal            @db.Decimal(18, 2)
+  maximumAmountUsd    Decimal?           @db.Decimal(18, 2)
+  durationMonths      Int
+  projectedReturnInfo Json
+  active              Boolean            @default(true)
+  investments         Investment[]
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  @@index([active, minimumAmountUsd])
+}
+
+model AgriculturalProject {
+  id          String       @id @default(cuid())
+  name        String
+  sector      String
+  description String
+  location    String
+  imageUrl    String?
+  active      Boolean      @default(true)
+  investments Investment[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([active, sector])
+}
+
+model Investment {
+  id               String            @id @default(cuid())
+  userId           String
+  planId           String
+  projectId        String?
+  amountUsd        Decimal           @db.Decimal(18, 2)
+  btcAmount        Decimal           @db.Decimal(18, 8)
+  status           InvestmentStatus  @default(PENDING)
+  user             User              @relation(fields: [userId], references: [id])
+  plan             InvestmentPlan    @relation(fields: [planId], references: [id])
+  project          AgriculturalProject? @relation(fields: [projectId], references: [id])
+  payments         BitcoinPayment[]
+  transactions     Transaction[]
+  startsAt         DateTime?
+  maturesAt        DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([userId, status])
+  @@index([status, createdAt])
+}
+
+model BitcoinPayment {
+  id                    String        @id @default(cuid())
+  investmentId          String
+  receivingAddress      String
+  requestedBtcAmount    Decimal       @db.Decimal(18, 8)
+  transactionHash       String?       @unique
+  confirmations         Int           @default(0)
+  status                PaymentStatus @default(PENDING)
+  verifiedAt            DateTime?
+  expiresAt             DateTime
+  investment            Investment    @relation(fields: [investmentId], references: [id])
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@index([investmentId, status])
+  @@index([receivingAddress, status])
+}
+
+model Transaction {
+  id          String            @id @default(cuid())
+  userId      String
+  investmentId String?
+  type        TransactionType
+  status      TransactionStatus @default(PENDING)
+  amountUsd   Decimal           @db.Decimal(18, 2)
+  amountBtc   Decimal?          @db.Decimal(18, 8)
+  reference   String            @unique
+  metadata    Json?
+  user        User              @relation(fields: [userId], references: [id])
+  investment  Investment?       @relation(fields: [investmentId], references: [id])
+  createdAt   DateTime          @default(now())
+
+  @@index([userId, createdAt])
+  @@index([status, type])
+}
+
+model Withdrawal {
+  id          String           @id @default(cuid())
+  userId      String
+  amountUsd   Decimal          @db.Decimal(18, 2)
+  btcAddress  String
+  status      WithdrawalStatus @default(PENDING)
+  adminNote   String?
+  user        User             @relation(fields: [userId], references: [id])
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId, status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([userId, read, createdAt])
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  userId    String
+  subject   String
+  message   String
+  status    String   @default("OPEN")
+  user      User     @relation(fields: [userId], references: [id])
+  messages  SupportMessage[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId, status])
+}
+
+model SupportMessage {
+  id         String   @id @default(cuid())
+  ticketId   String
+  senderId   String
+  senderRole Role
+  body       String
+  ticket     SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender     User     @relation(fields: [senderId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([ticketId, createdAt])
+  @@index([senderId, createdAt])
+}
+
+model NewsletterSubscriber {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  subscribedAt  DateTime @default(now())
+  active        Boolean  @default(true)
+
+  @@index([active, subscribedAt])
+}
+
+model PlatformSettings {
+  id                 String   @id @default("platform")
+  bitcoinAddress     String?
+  btcPriceProvider   String?
+  projectedReturnData Json?
+  announcements      Json?
+  updatedAt          DateTime @updatedAt
+}
+
+model FinancialLedger {
+  id          String   @id @default(cuid())
+  entryType   String
+  amountUsd   Decimal  @db.Decimal(18, 2)
+  debitAccount String
+  creditAccount String
+  reference   String   @unique
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([entryType, createdAt])
+  @@index([reference])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+}

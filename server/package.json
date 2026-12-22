@@ -1,0 +1,25 @@
+{
+  "name": "agronuvia-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env --watch src/server.js",
+    "start": "node --env-file-if-exists=../.env src/server.js",
+    "prisma:generate": "node --env-file-if-exists=../.env node_modules/prisma/build/index.js generate --schema ../prisma/schema.prisma",
+    "prisma:migrate": "node --env-file-if-exists=../.env node_modules/prisma/build/index.js migrate dev --schema ../prisma/schema.prisma",
+    "admin:promote": "node --env-file-if-exists=../.env src/scripts/promote-admin.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.2",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^4.1.9"
+  },
+  "devDependencies": {
+    "prisma": "^6.16.2"
+  }
+}
