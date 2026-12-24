@@ -2,9 +2,17 @@ import { useState } from 'react'
 import { Eye, EyeOff, X } from 'lucide-react'
 import api from '../services/api'
 
+const countryCodes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ')
+const countryNames = new Intl.DisplayNames(['en'], { type: 'region' })
+const countries = countryCodes
+  .map((code) => ({ code, name: countryNames.of(code) || code }))
+  .sort((first, second) => first.name.localeCompare(second.name))
+
 export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClose }) {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
+  const [countryCode, setCountryCode] = useState('')
+  const [phoneNumber, setPhoneNumber] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -31,7 +39,7 @@ export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClos
     setSubmitting(true)
     try {
       const { data } = await api.post(`/auth/${isRegister ? 'register' : 'login'}`, {
-        ...(isRegister ? { firstName, lastName } : {}),
+        ...(isRegister ? { firstName, lastName, countryCode, phoneNumber } : {}),
         email,
         password,
       })
@@ -62,8 +70,21 @@ export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClos
               </label>
             </div>
           )}
-          <label>{isRegister ? 'Email address' : 'Email address or admin ID'}
-            <input autoComplete={isRegister ? 'email' : 'username'} type={isRegister ? 'email' : 'text'} required value={email} onChange={(event) => setEmail(event.target.value)} />
+          {isRegister && (
+            <div className="country-phone-fields">
+              <label>Country
+                <select autoComplete="country-name" required value={countryCode} onChange={(event) => setCountryCode(event.target.value)}>
+                  <option value="" disabled>Select country</option>
+                  {countries.map(({ code, name }) => <option value={code} key={code}>{name}</option>)}
+                </select>
+              </label>
+              <label>Phone number
+                <input autoComplete="tel" type="tel" inputMode="tel" required maxLength="25" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} placeholder="+1 202 555 0123" />
+              </label>
+            </div>
+          )}
+          <label>Email address
+            <input autoComplete="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
           </label>
           <div className={isRegister ? 'password-fields' : ''}>
             <label>Password

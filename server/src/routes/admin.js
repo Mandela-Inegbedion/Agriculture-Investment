@@ -5,6 +5,15 @@ import { requireAdmin, requireAuth } from '../middleware/auth.js'
 import { validateBody } from '../middleware/validate.js'
 
 const router = Router()
+const addOneCalendarMonth = (date) => {
+  const result = new Date(date)
+  const day = result.getDate()
+  result.setDate(1)
+  result.setMonth(result.getMonth() + 1)
+  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate()
+  result.setDate(Math.min(day, lastDay))
+  return result
+}
 const bitcoinAddressSchema = z.object({
   bitcoinAddress: z.string().trim().regex(/^(bc1[a-z0-9]{11,71}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/, 'Enter a valid Bitcoin mainnet receiving address.'),
 })
@@ -17,6 +26,161 @@ const projectSchema = z.object({
 })
 
 router.use(requireAuth, requireAdmin)
+
+router.get('/withdrawals', async (_request, response, next) => {
+  try {
+    const withdrawals = await prisma.withdrawal.findMany({
+      where: { status: { in: ['PENDING', 'APPROVED'] } },
+      orderBy: { createdAt: 'asc' },
+      include: { user: { select: { fullName: true, email: true } } },
+    })
+    return response.json({ withdrawals })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+router.post('/withdrawals/:withdrawalId/paid', async (request, response, next) => {
+  try {
+    const withdrawal = await prisma.withdrawal.findUnique({ where: { id: request.params.withdrawalId } })
+    if (!withdrawal) return response.status(404).json({ error: 'Withdrawal request was not found.' })
+    if (withdrawal.status === 'PAID') return response.json({ status: 'PAID' })
+    if (!['PENDING', 'APPROVED'].includes(withdrawal.status)) return response.status(409).json({ error: 'This withdrawal request is no longer payable.' })
+
+    await prisma.$transaction(async (transaction) => {
+      const changed = await transaction.withdrawal.updateMany({
+        where: { id: withdrawal.id, status: { in: ['PENDING', 'APPROVED'] } },
+        data: { status: 'PAID' },
+      })
+      if (!changed.count) return
+      await transaction.transaction.create({
+        data: {
+          userId: withdrawal.userId,
+          type: 'WITHDRAWAL',
+          status: 'CONFIRMED',
+          amountUsd: withdrawal.amountUsd,
+          reference: `withdrawal:${withdrawal.id}`,
+          metadata: { btcAddress: withdrawal.btcAddress, markedPaidBy: request.user.id },
+        },
+      })
+      await transaction.financialLedger.create({
+        data: {
+          entryType: 'USER_WITHDRAWAL',
+          amountUsd: withdrawal.amountUsd,
+          debitAccount: 'USER_AVAILABLE_BALANCE',
+          creditAccount: 'BITCOIN_PAYABLE',
+          reference: `withdrawal:${withdrawal.id}`,
+          metadata: { withdrawalId: withdrawal.id, markedPaidBy: request.user.id },
+        },
+      })
+      await transaction.auditLog.create({
+        data: { actorId: request.user.id, action: 'MARK_WITHDRAWAL_PAID', entityType: 'Withdrawal', entityId: withdrawal.id, ipAddress: request.ip },
+      })
+    })
+    return response.json({ status: 'PAID' })
+  } catch (error) {
+    if (error.code === 'P2002') return response.status(409).json({ error: 'This withdrawal has already been recorded.' })
+    return next(error)
+  }
+})
+
+router.post('/withdrawals/:withdrawalId/reject', validateBody(z.object({ note: z.string().trim().max(500).optional() })), async (request, response, next) => {
+  try {
+    const withdrawal = await prisma.withdrawal.findUnique({ where: { id: request.params.withdrawalId } })
+    if (!withdrawal) return response.status(404).json({ error: 'Withdrawal request was not found.' })
+    if (withdrawal.status !== 'PENDING') return response.status(409).json({ error: 'Only pending withdrawal requests can be rejected.' })
+    const changed = await prisma.withdrawal.updateMany({ where: { id: withdrawal.id, status: 'PENDING' }, data: { status: 'REJECTED', adminNote: request.validatedBody.note || null } })
+    if (!changed.count) return response.status(409).json({ error: 'This withdrawal request has already been updated.' })
+    await prisma.auditLog.create({
+      data: { actorId: request.user.id, action: 'REJECT_WITHDRAWAL', entityType: 'Withdrawal', entityId: withdrawal.id, ipAddress: request.ip, metadata: { note: request.validatedBody.note || null } },
+    })
+    return response.json({ status: 'REJECTED' })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+router.get('/payment-reviews', async (_request, response, next) => {
+  try {
+    const payments = await prisma.bitcoinPayment.findMany({
+      where: { proofImageData: { not: null }, status: 'DETECTED' },
+      orderBy: { proofSubmittedAt: 'asc' },
+      include: {
+        investment: {
+          include: {
+            user: { select: { fullName: true, email: true } },
+            plan: { select: { name: true } },
+          },
+        },
+      },
+    })
+    return response.json({ payments })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+router.post('/payment-reviews/:paymentId/approve', async (request, response, next) => {
+  try {
+    const payment = await prisma.bitcoinPayment.findUnique({
+      where: { id: request.params.paymentId },
+      include: { investment: { include: { plan: true } } },
+    })
+    if (!payment || !payment.proofImageData) return response.status(404).json({ error: 'Submitted payment screenshot was not found.' })
+    if (payment.status === 'CONFIRMED') return response.json({ status: 'CONFIRMED' })
+    if (payment.status !== 'DETECTED') return response.status(409).json({ error: 'This payment is no longer waiting for review.' })
+
+    await prisma.$transaction(async (transaction) => {
+      const current = await transaction.bitcoinPayment.findUnique({ where: { id: payment.id } })
+      if (current.status === 'CONFIRMED') return
+      await transaction.bitcoinPayment.update({
+        where: { id: payment.id },
+        data: { status: 'CONFIRMED', confirmations: 1, verifiedAt: new Date() },
+      })
+      const startsAt = new Date()
+      const maturesAt = addOneCalendarMonth(startsAt)
+      await transaction.investment.update({
+        where: { id: payment.investmentId },
+        data: { status: 'ACTIVE', startsAt, maturesAt },
+      })
+      await transaction.transaction.create({
+        data: {
+          userId: payment.investment.userId,
+          investmentId: payment.investmentId,
+          type: 'INVESTMENT',
+          status: 'CONFIRMED',
+          amountUsd: payment.investment.amountUsd,
+          reference: `admin-proof:${payment.id}`,
+          metadata: { verificationMethod: 'ADMIN_SCREENSHOT_REVIEW', verifiedBy: request.user.id },
+        },
+      })
+      await transaction.financialLedger.create({
+        data: {
+          entryType: 'INVESTMENT_PAYMENT',
+          amountUsd: payment.investment.amountUsd,
+          debitAccount: 'BITCOIN_RECEIVABLE',
+          creditAccount: 'USER_INVESTMENT',
+          reference: `admin-proof:${payment.id}`,
+          metadata: { investmentId: payment.investmentId, verifiedBy: request.user.id },
+        },
+      })
+      await transaction.auditLog.create({
+        data: {
+          actorId: request.user.id,
+          action: 'APPROVE_BITCOIN_PAYMENT_PROOF',
+          entityType: 'BitcoinPayment',
+          entityId: payment.id,
+          ipAddress: request.ip,
+          metadata: { investmentId: payment.investmentId },
+        },
+      })
+    })
+    return response.json({ status: 'CONFIRMED', investmentStatus: 'ACTIVE' })
+  } catch (error) {
+    if (error.code === 'P2002') return response.status(409).json({ error: 'This payment has already been recorded.' })
+    return next(error)
+  }
+})
 
 router.get('/overview', async (_request, response, next) => {
   try {
@@ -49,7 +213,7 @@ router.get('/users', async (_request, response, next) => {
     const users = await prisma.user.findMany({
       orderBy: { createdAt: 'desc' },
       take: 100,
-      select: { id: true, fullName: true, email: true, role: true, status: true, createdAt: true },
+      select: { id: true, fullName: true, email: true, countryCode: true, phoneNumber: true, role: true, status: true, createdAt: true },
     })
     return response.json({ users })
   } catch (error) {

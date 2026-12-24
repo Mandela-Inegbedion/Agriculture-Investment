@@ -64,6 +64,8 @@ model User {
   id           String            @id @default(cuid())
   fullName     String
   email        String            @unique
+  countryCode  String?           @db.VarChar(2)
+  phoneNumber  String?           @db.VarChar(16)
   passwordHash String
   role         Role              @default(USER)
   status       AccountStatus     @default(ACTIVE)
@@ -137,6 +139,8 @@ model BitcoinPayment {
   receivingAddress      String
   requestedBtcAmount    Decimal       @db.Decimal(18, 8)
   transactionHash       String?       @unique
+  proofImageData        String?       @db.Text
+  proofSubmittedAt      DateTime?
   confirmations         Int           @default(0)
   status                PaymentStatus @default(PENDING)
   verifiedAt            DateTime?

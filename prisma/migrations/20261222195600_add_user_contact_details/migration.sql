@@ -1,0 +1,3 @@
+ALTER TABLE "User"
+ADD COLUMN "countryCode" VARCHAR(2),
+ADD COLUMN "phoneNumber" VARCHAR(16);

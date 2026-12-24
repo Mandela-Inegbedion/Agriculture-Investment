@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: agronuvia-api
+    runtime: node
+    plan: free
+    buildCommand: cd server && npm ci && npm run prisma:generate && npm run prisma:deploy
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        value: https://agronuvia-frontend.onrender.com
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: BITCOIN_RECEIVING_ADDRESS
+        sync: false
+
+  - type: web
+    name: agronuvia-frontend
+    runtime: static
+    plan: free
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: VITE_API_URL
+        value: https://agronuvia-api.onrender.com/api

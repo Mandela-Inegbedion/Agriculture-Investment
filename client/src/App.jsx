@@ -17,6 +17,7 @@ import AuthDialog from './components/AuthDialog'
 import InvestmentDialog from './components/InvestmentDialog'
 import LegalDialog from './components/LegalDialog'
 import SupportChat from './components/SupportChat'
+import { DEFAULT_INVESTMENT_PLANS, PUBLIC_PLATFORM_STATS, SIMPLE_MONTHLY_RETURN_PERCENT } from './config'
 
 const sectors = [
   {
@@ -51,11 +52,29 @@ const sectors = [
   },
 ]
 
+const projectPreviews = [
+  {
+    id: 'preview-crops',
+    name: 'Crop farming',
+    imageUrl: sectors[2].image,
+  },
+  {
+    id: 'preview-livestock',
+    name: 'Livestock farming',
+    imageUrl: sectors[0].image,
+  },
+  {
+    id: 'preview-greenhouse',
+    name: 'Greenhouse farming',
+    imageUrl: sectors[4].image,
+  },
+]
+
 const faqs = [
-  ['How does AgroNuvia work?', 'AgroNuvia connects investors with carefully structured agricultural projects. Each opportunity sets out its project terms, duration and disclosed assumptions before you invest.'],
-  ['How are investment returns calculated?', 'Projected ranges are based on configurable assumptions maintained by the platform. Returns are not guaranteed and may vary by project performance.'],
+  ['How does AgroNuvia work?', 'AgroNuvia connects investors with agricultural projects. Each opportunity lists its investment amount, term and return details.'],
+  ['How are investment returns calculated?', 'Return details are published by the platform for each investment plan. The amount shown on a plan is the investment amount, not the return.'],
   ['Can I make an investment with Bitcoin?', 'Yes. Once you select a plan and enter an amount, the platform shows the required BTC amount and a current, verified company payment address.'],
-  ['When is an investment activated?', 'An investment is activated only after incoming Bitcoin payment verification is confirmed by the integrated blockchain monitoring service or payment provider.'],
+  ['When is an investment activated?', 'An investment is activated after the admin team reviews and approves the submitted Bitcoin payment screenshot.'],
 ]
 
 function App() {
@@ -68,12 +87,12 @@ function App() {
   const [adminOpen, setAdminOpen] = useState(false)
   const [legalDocument, setLegalDocument] = useState('')
   const [selectedPlan, setSelectedPlan] = useState(null)
-  const [plans, setPlans] = useState([])
-  const [stats, setStats] = useState(null)
+  const [plans, setPlans] = useState(DEFAULT_INVESTMENT_PLANS)
   const [projects, setProjects] = useState([])
-  const [platformError, setPlatformError] = useState('')
   const [newsletterMessage, setNewsletterMessage] = useState('')
   const [newsletterError, setNewsletterError] = useState('')
+  const featuredProjects = projects.length > 0 ? projects.slice(0, 3) : projectPreviews
+  const showingProjectPreviews = projects.length === 0
 
   useEffect(() => {
     const token = window.localStorage.getItem('agronuvia-token')
@@ -85,15 +104,8 @@ function App() {
         })
     }
 
-    Promise.all([api.get('/plans'), api.get('/stats'), api.get('/projects')])
-      .then(([plansResponse, statsResponse, projectsResponse]) => {
-        setPlans(plansResponse.data.plans)
-        setStats(statsResponse.data.stats)
-        setProjects(projectsResponse.data.projects)
-      })
-      .catch((requestError) => {
-        setPlatformError(requestError.response?.data?.error || 'Platform data could not be loaded. Please refresh to try again.')
-      })
+    api.get('/plans').then(({ data }) => setPlans(data.plans)).catch(() => {})
+    api.get('/projects').then(({ data }) => setProjects(data.projects)).catch(() => {})
   }, [])
 
   const scrollTo = (id) => {
@@ -222,20 +234,13 @@ function App() {
         </section>
 
         <section className="stats" aria-label="Platform statistics">
-          {[
-            [stats ? String(stats.projects) : '—', 'Global Projects'],
-            [stats ? String(stats.activeInvestors) : '—', 'Active Investors'],
-            [stats ? `$${Number(stats.totalInvestedUsd).toLocaleString('en-US')}` : '—', 'Total Investments'],
-            [stats ? String(stats.countries) : '—', 'Countries'],
-          ].map(([value, label]) => (
+          {PUBLIC_PLATFORM_STATS.map(([value, label]) => (
             <div className="stat" key={label}>
               <strong>{value}</strong>
               <span>{label}</span>
-              <small>{stats ? 'Live database data' : 'Loading platform data'}</small>
             </div>
           ))}
         </section>
-        {platformError && <p className="platform-error" role="alert">{platformError}</p>}
 
         <section className="section sectors" id="about">
           <div className="section-heading">
@@ -270,15 +275,15 @@ function App() {
                 {index === 1 && <span className="popular">Popular</span>}
                 <div className="plan-icon">{index === 0 ? <Sprout /> : index === 3 ? <Landmark /> : <Leaf />}</div>
                 <h3>{plan.name} Plan</h3>
-                <p className="plan-range"><strong>${Number(plan.minimumAmountUsd).toLocaleString('en-US')}</strong>{plan.maximumAmountUsd ? ` – $${Number(plan.maximumAmountUsd).toLocaleString('en-US')}` : ' and above'}</p>
+                <p className="plan-range"><strong>${Number(plan.minimumAmountUsd).toLocaleString('en-US')}</strong>{plan.maximumAmountUsd ? ` – $${Number(plan.maximumAmountUsd).toLocaleString('en-US')}` : ' and above'} <span>investment amount</span></p>
                 <div className="plan-details">
-                  <div><span>Investment duration</span><strong>{plan.durationMonths} months</strong></div>
-                  <div><span>Return assumptions</span><strong>{plan.projectedReturnInfo?.description || 'Project-specific'}</strong></div>
+                  <div><span>Investment duration</span><strong>1 month</strong></div>
+                  <div><span>Simple monthly profit</span><strong>{SIMPLE_MONTHLY_RETURN_PERCENT}%</strong></div>
                 </div>
                 <button className={index === 1 ? 'plan-button filled' : 'plan-button'} onClick={() => beginInvestment(plan)}>Invest Now <ArrowRight size={16} /></button>
               </article>
             ))}
-            {plans.length === 0 && <p className="no-plans">{platformError || 'Investment plans are being prepared. Please check back soon.'}</p>}
+            {plans.length === 0 && <p className="no-plans">Investment plans are being prepared. Please check back soon.</p>}
           </div>
         </section>
 
@@ -320,16 +325,18 @@ function App() {
             }}>Ask about projects <ArrowRight size={16} /></button>
           </div>
           <div className="project-grid">
-              {projects.length > 0 ? projects.slice(0, 3).map((project, index) => (
-                <article className={index === 0 ? 'project-card project-main' : 'project-card'} key={project.id}>
-                  {project.imageUrl && <img src={project.imageUrl} alt={project.name} />}
-                  <div className={index === 0 ? 'project-overlay' : 'project-overlay compact'}>
-                    <span>{project.sector}</span>
-                    <h3>{project.name}</h3>
-                    {index === 0 && <p>{project.description}</p>}
-                  </div>
+              {featuredProjects.map((project, index) => (
+                <article className={index === 0 ? 'project-card project-main' : 'project-card'} key={project.id || project.name}>
+                  <img src={project.imageUrl || sectors[index % sectors.length].image} alt={showingProjectPreviews ? '' : project.name} />
+                  {!showingProjectPreviews && (
+                    <div className={index === 0 ? 'project-overlay' : 'project-overlay compact'}>
+                      <span>{project.sector}</span>
+                      <h3>{project.name}</h3>
+                      {index === 0 && <p>{project.description}</p>}
+                    </div>
+                  )}
                 </article>
-              )) : <p className="no-projects">Featured agricultural projects will appear here once they are published.</p>}
+              ))}
           </div>
         </section>
 
@@ -341,7 +348,7 @@ function App() {
             <p className="section-kicker">Why AgroNuvia</p>
             <h2>Built around confidence, clarity and responsibility</h2>
             {[
-              ['Transparent opportunities', 'Clear project terms and disclosed assumptions.'],
+              ['Transparent opportunities', 'Clear project terms and return details.'],
               ['Sustainable project focus', 'Agricultural opportunities designed for long-term value.'],
               ['Portfolio visibility', 'One place to monitor payments and investments.'],
             ].map(([title, text]) => (

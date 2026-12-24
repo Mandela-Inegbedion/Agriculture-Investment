@@ -17,7 +17,7 @@ router.get('/plans', async (_request, response, next) => {
         projectedReturnInfo: true,
       },
     })
-    return response.json({ plans })
+    return response.json({ plans: plans.map((plan) => ({ ...plan, durationMonths: 1 })) })
   } catch (error) {
     return next(error)
   }

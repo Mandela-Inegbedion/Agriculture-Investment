@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import api from '../services/api'
 
-const sections = ['Overview', 'Bitcoin settings', 'Users', 'Projects', 'Support chat']
+const sections = ['Overview', 'Payment reviews', 'Withdrawals', 'Bitcoin settings', 'Users', 'Projects', 'Support chat']
 
 export default function AdminDialog({ onClose, onLogout }) {
   const [section, setSection] = useState('Overview')
@@ -10,6 +10,8 @@ export default function AdminDialog({ onClose, onLogout }) {
   const [users, setUsers] = useState([])
   const [projects, setProjects] = useState([])
   const [tickets, setTickets] = useState([])
+  const [paymentReviews, setPaymentReviews] = useState([])
+  const [withdrawals, setWithdrawals] = useState([])
   const [activeTicketId, setActiveTicketId] = useState('')
   const [reply, setReply] = useState('')
   const [bitcoinAddress, setBitcoinAddress] = useState('')
@@ -17,25 +19,33 @@ export default function AdminDialog({ onClose, onLogout }) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [dashboardLoading, setDashboardLoading] = useState(true)
 
   async function loadDashboard() {
     setError('')
+    setDashboardLoading(true)
     try {
-      const [overviewResponse, usersResponse, projectsResponse, addressResponse, supportResponse] = await Promise.all([
+      const [overviewResponse, usersResponse, projectsResponse, addressResponse, supportResponse, reviewsResponse, withdrawalsResponse] = await Promise.all([
         api.get('/admin/overview'),
         api.get('/admin/users'),
         api.get('/admin/projects'),
         api.get('/payment-settings'),
         api.get('/admin/support'),
+        api.get('/admin/payment-reviews'),
+        api.get('/admin/withdrawals'),
       ])
       setOverview(overviewResponse.data.overview)
       setUsers(usersResponse.data.users)
       setProjects(projectsResponse.data.projects)
       setBitcoinAddress(addressResponse.data.bitcoinAddress || '')
       setTickets(supportResponse.data.tickets)
+      setPaymentReviews(reviewsResponse.data.payments)
+      setWithdrawals(withdrawalsResponse.data.withdrawals)
       setActiveTicketId((current) => current || supportResponse.data.tickets[0]?.id || '')
     } catch (requestError) {
       setError(requestError.response?.data?.error || 'Admin dashboard data could not be loaded.')
+    } finally {
+      setDashboardLoading(false)
     }
   }
 
@@ -93,6 +103,37 @@ export default function AdminDialog({ onClose, onLogout }) {
     }
   }
 
+  async function approvePayment(paymentId) {
+    setBusy(true)
+    setMessage('')
+    setError('')
+    try {
+      await api.post(`/admin/payment-reviews/${paymentId}/approve`)
+      setPaymentReviews((current) => current.filter((payment) => payment.id !== paymentId))
+      setMessage('Payment approved and investment activated.')
+      await loadDashboard()
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || 'Could not approve this payment.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function updateWithdrawal(withdrawalId, action) {
+    setBusy(true)
+    setMessage('')
+    setError('')
+    try {
+      await api.post(`/admin/withdrawals/${withdrawalId}/${action}`)
+      setMessage(action === 'paid' ? 'Withdrawal marked as paid.' : 'Withdrawal request rejected.')
+      await loadDashboard()
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || 'Could not update this withdrawal request.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const activeTicket = tickets.find((ticket) => ticket.id === activeTicketId)
 
   return (
@@ -104,21 +145,26 @@ export default function AdminDialog({ onClose, onLogout }) {
           <button className="account-logout" onClick={onLogout}>Sign out</button>
         </div>
         <nav className="admin-tabs" aria-label="Admin sections">
-          {sections.map((item) => <button className={section === item ? 'active' : ''} key={item} onClick={() => { setSection(item); setError(''); setMessage('') }}>{item}</button>)}
+          {sections.map((item) => <button className={section === item ? 'active' : ''} key={item} onClick={() => { setSection(item); setError(''); setMessage(''); if (item === 'Overview' || item === 'Bitcoin settings') loadDashboard() }}>{item}</button>)}
         </nav>
         {error && <p className="form-error admin-feedback" role="alert">{error}</p>}
         {message && <p className="form-notice admin-feedback" role="status">{message}</p>}
 
         {section === 'Overview' && (
-          <div className="admin-metrics">
-            {[
-              ['Registered users', overview?.users],
-              ['Active investments', overview?.activeInvestments],
-              ['Awaiting payment', overview?.pendingInvestments],
-              ['Published projects', overview?.projects],
-              ['Invested volume', overview ? `$${Number(overview.investedUsd).toLocaleString('en-US')}` : null],
-            ].map(([label, value]) => <article key={label}><span>{label}</span><strong>{value ?? '—'}</strong></article>)}
-          </div>
+          <>
+            <div className="admin-overview-actions">
+              <button onClick={loadDashboard} disabled={dashboardLoading}>{dashboardLoading ? 'Loading dashboard…' : 'Refresh dashboard'}</button>
+            </div>
+            {overview ? <div className="admin-metrics">
+              {[
+                ['Registered users', overview.users],
+                ['Active investments', overview.activeInvestments],
+                ['Awaiting payment', overview.pendingInvestments],
+                ['Published projects', overview.projects],
+                ['Invested volume', `$${Number(overview.investedUsd).toLocaleString('en-US')}`],
+              ].map(([label, value]) => <article key={label}><span>{label}</span><strong>{value ?? 0}</strong></article>)}
+            </div> : <p className="admin-overview-empty">{dashboardLoading ? 'Loading your database records…' : 'Dashboard data is unavailable. Select Refresh dashboard to try again.'}</p>}
+          </>
         )}
 
         {section === 'Bitcoin settings' && (
@@ -131,9 +177,57 @@ export default function AdminDialog({ onClose, onLogout }) {
           </form>
         )}
 
+        {section === 'Payment reviews' && (
+          <div className="payment-reviews">
+            {paymentReviews.map((payment) => (
+              <article className="payment-review" key={payment.id}>
+                <div className="payment-review-details">
+                  <strong>{payment.investment.user.fullName}</strong>
+                  <span>{payment.investment.user.email}</span>
+                  <span>{payment.investment.plan.name} · ${Number(payment.investment.amountUsd).toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                  <code>{payment.receivingAddress}</code>
+                  <small>Submitted {new Date(payment.proofSubmittedAt).toLocaleString()}</small>
+                </div>
+                <img src={payment.proofImageData} alt="Bitcoin payment screenshot submitted by investor" />
+                <button className="primary dialog-submit" disabled={busy} onClick={() => approvePayment(payment.id)}>{busy ? 'Saving…' : 'Approve and verify payment'}</button>
+              </article>
+            ))}
+            {paymentReviews.length === 0 && <p>No payment screenshots are waiting for review.</p>}
+          </div>
+        )}
+
+        {section === 'Withdrawals' && (
+          <div className="admin-table admin-withdrawals">
+            {withdrawals.map((withdrawal) => (
+              <article key={withdrawal.id}>
+                <div>
+                  <strong>{withdrawal.user.fullName} · ${Number(withdrawal.amountUsd).toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
+                  <span>{withdrawal.user.email}</span>
+                  <code>{withdrawal.btcAddress}</code>
+                  <span>Requested {new Date(withdrawal.createdAt).toLocaleString()}</span>
+                </div>
+                <div className="withdrawal-actions">
+                  <button className="primary" disabled={busy} onClick={() => updateWithdrawal(withdrawal.id, 'paid')}>Mark paid</button>
+                  {withdrawal.status === 'PENDING' && <button disabled={busy} onClick={() => updateWithdrawal(withdrawal.id, 'reject')}>Reject</button>}
+                </div>
+              </article>
+            ))}
+            {withdrawals.length === 0 && <p>No withdrawal requests are waiting.</p>}
+          </div>
+        )}
+
         {section === 'Users' && (
           <div className="admin-table">
-            {users.map((account) => <article key={account.id}><div><strong>{account.fullName}</strong><span>{account.email}</span></div><span className="account-status">{account.role} · {account.status}</span></article>)}
+            {users.map((account) => (
+              <article key={account.id}>
+                <div>
+                  <strong>{account.fullName}</strong>
+                  <span>{account.email}</span>
+                  {(account.countryCode || account.phoneNumber) && <span>{[account.countryCode, account.phoneNumber].filter(Boolean).join(' · ')}</span>}
+                </div>
+                <span className="account-status">{account.role} · {account.status}</span>
+              </article>
+            ))}
             {users.length === 0 && <p>No registered users yet.</p>}
           </div>
         )}
