@@ -73,7 +73,7 @@ const projectPreviews = [
 const faqs = [
   ['How does AgroNuvia work?', 'AgroNuvia connects investors with agricultural projects. Each opportunity lists its investment amount, term and return details.'],
   ['How are investment returns calculated?', 'Return details are published by the platform for each investment plan. The amount shown on a plan is the investment amount, not the return.'],
-  ['Can I make an investment with Bitcoin?', 'Yes. Once you select a plan and enter an amount, the platform shows the required BTC amount and a current, verified company payment address.'],
+  ['Can I make an investment with Bitcoin?', 'Yes. After you choose a plan, the platform shows the company Bitcoin address. Transfer your payment and submit one screenshot so we can review it.'],
   ['When is an investment activated?', 'An investment is activated after the admin team reviews and approves the submitted Bitcoin payment screenshot.'],
 ]
 
@@ -204,8 +204,8 @@ function App() {
               Grow Wealth, Grow the Future with <span className="outline">AgroNuvia</span> Investments
             </h1>
             <p className="hero-description">
-              We connect investors with sustainable agricultural opportunities across global farming sectors,
-              supporting innovation and food production.
+              We connect investors with agricultural opportunities across crop production and other farming sectors,
+              supporting food production, responsible management and business growth.
             </p>
             <div className="hero-buttons">
               <button className="primary" onClick={() => scrollTo('plans')}>Start Investing <ArrowRight size={17} /></button>
@@ -248,7 +248,7 @@ function App() {
               <p className="section-kicker">Explore opportunities</p>
               <h2>Invest across diverse agricultural sectors</h2>
             </div>
-            <p>Discover projects selected around sustainability, operational discipline and long-term agricultural value.</p>
+            <p>Our work spans diverse agricultural activities. Cocoa and cassava are among the crops we focus on, alongside livestock, poultry, aquaculture and greenhouse farming.</p>
           </div>
           <div className="sector-grid">
             {sectors.map((sector) => (
@@ -297,7 +297,7 @@ function App() {
             {[
               ['01', 'Create an account', 'Register securely and complete your profile.'],
               ['02', 'Select an investment plan', 'Choose a range and suitable agricultural project.'],
-              ['03', 'Make payment with Bitcoin', 'Send the exact BTC amount to the verified address.'],
+              ['03', 'Make payment with Bitcoin', 'Transfer to the company address and submit one screenshot for our review.'],
               ['04', 'Monitor your investment', 'Track status, payments and investment performance.'],
             ].map(([number, title, text]) => (
               <article className="step" key={number}>
