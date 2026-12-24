@@ -222,9 +222,9 @@ function App() {
               <img className="photo photo-cattle" src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=700&q=90" alt="Cattle grazing on a farm" />
               <img className="photo photo-crop" src="https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?auto=format&fit=crop&w=700&q=90" alt="Large crop field" />
               <img className="photo photo-tractor" src="https://images.pexels.com/photos/2933243/pexels-photo-2933243.jpeg?auto=compress&cs=tinysrgb&w=900" alt="A real tractor working in a crop field" />
-              <img className="photo photo-greenhouse" src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=700&q=90" alt="Modern greenhouse" />
+              <img className="photo photo-greenhouse" src="https://images.unsplash.com/photo-1743252878695-367d69dc87a8?auto=format&fit=crop&w=700&q=90" alt="Cocoa pods growing on a tree" />
               <img className="photo photo-poultry" src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=700&q=90" alt="Poultry farm" />
-              <img className="photo photo-fish" src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=700&q=90" alt="Aquaculture" />
+              <img className="photo photo-fish" src="https://images.unsplash.com/photo-1764143914716-3524db64940e?auto=format&fit=crop&w=700&q=90" alt="Freshly harvested cassava roots" />
               <div className="collage-badge">
                 <Sprout size={24} />
                 <div><strong>Built to</strong><span>grow responsibly</span></div>
