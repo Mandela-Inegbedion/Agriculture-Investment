@@ -227,7 +227,7 @@ button { cursor: pointer; }
   height: 126px;
   margin: 34px auto 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   border: 1px solid #e5e9e3;
   border-radius: 18px;
   background: white;
@@ -339,7 +339,7 @@ button { cursor: pointer; }
 .footer-links div { display:flex; flex-direction:column; align-items:flex-start; }
 .footer-links strong { color:var(--dark); margin-bottom:10px; font-size:13px; }
 .footer-links button { color:var(--muted); font-size:13px; }
-.footer-links button:hover { color:var(--green); text-decoration:underline; text-underline-offset:3px; }
+.footer-links button:enabled:hover { color:var(--green); text-decoration:underline; text-underline-offset:3px; }
 .footer-bottom { grid-column:1/3; border-top:1px solid #e5e9e3; margin-top:42px; padding-top:20px; display:flex; justify-content:space-between; color:#87938d; font-size:12px; }
 .footer-bottom span:last-child { display:flex; align-items:center; gap:6px; }
 .platform-error, .no-plans, .no-projects {

@@ -21,9 +21,9 @@ import { DEFAULT_INVESTMENT_PLANS, PUBLIC_PLATFORM_STATS, SIMPLE_MONTHLY_RETURN_
 
 const sectors = [
   {
-    name: 'Livestock Farming',
-    description: 'Modern cattle operations built around animal welfare and sustainable output.',
-    image: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=900&q=85',
+    name: 'Produce Farming',
+    description: 'Fresh produce, including carrots and other vegetables, for food markets.',
+    image: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=85',
   },
   {
     name: 'Poultry Farming',
@@ -31,24 +31,24 @@ const sectors = [
     image: 'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=900&q=85',
   },
   {
-    name: 'Crop Farming',
-    description: 'Data-led crop production across high-potential agricultural regions.',
-    image: 'https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?auto=format&fit=crop&w=900&q=85',
+    name: 'Cocoa Farming',
+    description: 'Cocoa cultivation contributes to agricultural production and food supply.',
+    image: 'https://images.unsplash.com/photo-1743252878695-367d69dc87a8?auto=format&fit=crop&w=700&q=90',
   },
   {
-    name: 'Fish Farming',
-    description: 'Responsible aquaculture projects with controlled and measured growth.',
-    image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85',
+    name: 'Cassava Harvesting',
+    description: 'Harvested cassava roots for food production and agricultural processing.',
+    image: 'https://images.unsplash.com/photo-1764143914716-3524db64940e?auto=format&fit=crop&w=700&q=90',
   },
   {
-    name: 'Greenhouse Farming',
-    description: 'Climate-smart cultivation designed for consistent year-round yields.',
-    image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=900&q=85',
+    name: 'Cassava Cultivation',
+    description: 'Cassava crops grown as part of a diverse agricultural portfolio.',
+    image: 'https://images.unsplash.com/photo-1509099381441-ea3c0cf98b94?auto=format&fit=crop&w=700&q=90',
   },
   {
-    name: 'Plantation Farming',
-    description: 'Long-term plantations focused on quality, resilience and stewardship.',
-    image: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=85',
+    name: 'Mechanized Agriculture',
+    description: 'Farm machinery supports field preparation and crop production.',
+    image: 'https://images.pexels.com/photos/2933243/pexels-photo-2933243.jpeg?auto=compress&cs=tinysrgb&w=900',
   },
 ]
 
@@ -219,10 +219,10 @@ function App() {
                 <div className="arch-line arch-line-one" />
                 <div className="arch-line arch-line-two" />
               </div>
-              <img className="photo photo-cattle" src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=700&q=90" alt="Cattle grazing on a farm" />
+              <img className="photo photo-cattle" src="https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=85" alt="Harvested vegetables including carrots" />
               <img className="photo photo-crop" src="https://images.unsplash.com/photo-1743252878695-367d69dc87a8?auto=format&fit=crop&w=700&q=90" alt="Cocoa pods growing on a tree" />
               <img className="photo photo-tractor" src="https://images.pexels.com/photos/2933243/pexels-photo-2933243.jpeg?auto=compress&cs=tinysrgb&w=900" alt="A real tractor working in a crop field" />
-              <img className="photo photo-greenhouse" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Cassava_Field_in_Central_America.jpg/1024px-Cassava_Field_in_Central_America.jpg" alt="Leafy cassava field" />
+              <img className="photo photo-greenhouse" src="https://images.unsplash.com/photo-1509099381441-ea3c0cf98b94?auto=format&fit=crop&w=700&q=90" alt="Women farming cassava in Sierra Leone" />
               <img className="photo photo-poultry" src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=700&q=90" alt="Poultry farm" />
               <img className="photo photo-fish" src="https://images.unsplash.com/photo-1764143914716-3524db64940e?auto=format&fit=crop&w=700&q=90" alt="Freshly harvested cassava roots" />
               <div className="collage-badge">
@@ -275,10 +275,10 @@ function App() {
                 {index === 1 && <span className="popular">Popular</span>}
                 <div className="plan-icon">{index === 0 ? <Sprout /> : index === 3 ? <Landmark /> : <Leaf />}</div>
                 <h3>{plan.name} Plan</h3>
-                <p className="plan-range"><strong>${Number(plan.minimumAmountUsd).toLocaleString('en-US')}</strong>{plan.maximumAmountUsd ? ` – $${Number(plan.maximumAmountUsd).toLocaleString('en-US')}` : ' and above'} <span>investment amount</span></p>
+                <p className="plan-range"><strong>${Number(plan.name === 'Starter' ? 50 : plan.minimumAmountUsd).toLocaleString('en-US')}</strong>{plan.maximumAmountUsd ? ` – $${Number(plan.maximumAmountUsd).toLocaleString('en-US')}` : ' and above'} <span>investment amount</span></p>
                 <div className="plan-details">
                   <div><span>Investment duration</span><strong>1 month</strong></div>
-                  <div><span>Simple monthly profit</span><strong>{SIMPLE_MONTHLY_RETURN_PERCENT}%</strong></div>
+                  <div><span>Monthly profit</span><strong>{SIMPLE_MONTHLY_RETURN_PERCENT}%</strong></div>
                 </div>
                 <button className={index === 1 ? 'plan-button filled' : 'plan-button'} onClick={() => beginInvestment(plan)}>Invest Now <ArrowRight size={16} /></button>
               </article>
@@ -403,7 +403,7 @@ function App() {
         <div className="footer-links">
           <div><strong>Platform</strong><button onClick={() => scrollTo('about')}>About</button><button onClick={() => scrollTo('projects')}>Projects</button><button onClick={() => scrollTo('plans')}>Investment Plans</button></div>
           <div><strong>Company</strong><button onClick={() => scrollTo('how')}>How It Works</button><button onClick={() => scrollTo('faq')}>FAQ</button><button onClick={() => scrollTo('contact')}>Contact</button></div>
-          <div><strong>Legal</strong><button onClick={() => setLegalDocument('Privacy Policy')}>Privacy Policy</button><button onClick={() => setLegalDocument('Terms of Use')}>Terms of Use</button><button onClick={() => setLegalDocument('Risk Disclosure')}>Risk Disclosure</button></div>
+          <div><strong>Legal</strong><button type="button" disabled>Privacy Policy</button><button type="button" disabled>Terms of Use</button><button type="button" disabled>Risk Disclosure</button></div>
         </div>
         <div className="footer-bottom">
           <span>© 2018 AgroNuvia. All rights reserved.</span>
