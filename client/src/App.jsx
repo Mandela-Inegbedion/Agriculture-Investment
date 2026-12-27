@@ -165,6 +165,19 @@ function App() {
         </button>
 
         <nav className={menuOpen ? 'nav nav-open' : 'nav'} aria-label="Primary navigation">
+          <div className="mobile-nav-actions">
+            {user ? (
+              <>
+                <button className="mobile-nav-primary" onClick={() => { setAccountOpen(true); setMenuOpen(false) }}>My account</button>
+                {user.role === 'ADMIN' && <button className="mobile-nav-secondary" onClick={() => { setAdminOpen(true); setMenuOpen(false) }}>Admin dashboard</button>}
+              </>
+            ) : (
+              <>
+                <button className="mobile-nav-secondary" onClick={() => { setAuthMode('login'); setAuthOpen(true); setMenuOpen(false) }}>Login</button>
+                <button className="mobile-nav-primary" onClick={() => { setAuthMode('register'); setAuthOpen(true); setMenuOpen(false) }}>Register</button>
+              </>
+            )}
+          </div>
           <button onClick={() => scrollTo('home')}>Home</button>
           <button onClick={() => scrollTo('about')}>About</button>
           <button onClick={() => scrollTo('plans')}>Investment Plans</button>
@@ -172,19 +185,6 @@ function App() {
           <button onClick={() => scrollTo('how')}>How It Works</button>
           <button onClick={() => scrollTo('faq')}>FAQ</button>
           <button onClick={() => scrollTo('contact')}>Contact</button>
-          <div className="mobile-nav-actions">
-            {user ? (
-              <>
-                <button onClick={() => { setAccountOpen(true); setMenuOpen(false) }}>My account</button>
-                {user.role === 'ADMIN' && <button onClick={() => { setAdminOpen(true); setMenuOpen(false) }}>Admin dashboard</button>}
-              </>
-            ) : (
-              <>
-                <button onClick={() => { setAuthMode('login'); setAuthOpen(true); setMenuOpen(false) }}>Login</button>
-                <button onClick={() => { setAuthMode('register'); setAuthOpen(true); setMenuOpen(false) }}>Register</button>
-              </>
-            )}
-          </div>
         </nav>
 
         <div className="nav-actions">

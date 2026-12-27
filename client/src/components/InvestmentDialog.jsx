@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Copy, X } from 'lucide-react'
+import { Check, Copy, LoaderCircle, X } from 'lucide-react'
 import api from '../services/api'
 import { SIMPLE_MONTHLY_RETURN_PERCENT } from '../config'
 
@@ -111,7 +111,9 @@ export default function InvestmentDialog({ plan, onClose }) {
                 <span>Profit after one month</span><strong>${amount(returnAmounts(investmentAmount, returnPercent).profit)}</strong>
                 <span>Total after one month</span><strong>${amount(returnAmounts(investmentAmount, returnPercent).total)}</strong>
               </div>
-              <button className="primary dialog-submit" disabled={busy}>{busy ? 'Getting Bitcoin quote…' : 'Continue to payment'}</button>
+              <button className="primary dialog-submit" disabled={busy} aria-busy={busy}>
+                {busy ? <><LoaderCircle className="button-spinner" size={18} aria-hidden="true" />Preparing payment...</> : 'Continue to payment'}
+              </button>
             </form>
           </>
         ) : (
@@ -137,7 +139,9 @@ export default function InvestmentDialog({ plan, onClose }) {
                   <label>Payment screenshot
                     <input type="file" accept="image/png,image/jpeg,image/webp" onChange={selectPaymentScreenshot} required />
                   </label>
-                  <button className="primary dialog-submit" disabled={busy}>{busy ? 'Submitting screenshot…' : 'Submit payment screenshot'}</button>
+                  <button className="primary dialog-submit" disabled={busy} aria-busy={busy}>
+                    {busy ? <><LoaderCircle className="button-spinner" size={18} aria-hidden="true" />Submitting screenshot...</> : 'Submit payment screenshot'}
+                  </button>
                 </form>}
               </>
             )}

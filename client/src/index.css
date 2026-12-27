@@ -397,7 +397,7 @@ button { cursor: pointer; }
 .phone-input-wrap input { min-width:0; flex:1; border:0; outline:0; padding:0; background:transparent; }
 .phone-input-wrap input:disabled { color:var(--muted); cursor:not-allowed; }
 .phone-input-wrap:focus-within { border-color:var(--green); box-shadow:0 0 0 2px rgba(0,107,50,.1); }
-.auth-spinner { animation:auth-spin .8s linear infinite; }
+.button-spinner { animation:auth-spin .8s linear infinite; flex:none; }
 @keyframes auth-spin { to { transform:rotate(360deg); } }
 .auth-success-toast { position:fixed; top:20px; right:20px; z-index:120; max-width:min(420px,calc(100vw - 32px)); padding:14px 18px; border:1px solid #b9dec6; border-radius:12px; background:#effaf2; color:#075c2d; box-shadow:0 12px 35px rgba(15,48,29,.18); font-weight:700; }
 .password-input-wrap { position:relative; display:block; }
@@ -647,17 +647,22 @@ button { cursor: pointer; }
     left:24px;
     right:24px;
     top:62px;
+    max-height:calc(100dvh - 86px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
     background:white;
     border:1px solid #e3e8e2;
     border-radius:16px;
     padding:14px;
     box-shadow:0 18px 40px rgba(18,61,43,.12);
   }
-  .nav-open { display:flex; flex-direction:column; align-items:stretch; gap:2px; }
-  .nav-open button { text-align:left; padding:10px; }
+  .nav-open { display:flex; flex-direction:column; align-items:stretch; gap:4px; }
+  .nav-open > button { min-height:46px; text-align:left; padding:10px 12px; font-size:16px; line-height:1.35; }
   .nav-actions { display:none; }
-  .mobile-nav-actions { display:flex; flex-direction:column; border-top:1px solid #e5e9e3; margin-top:6px; padding-top:6px; }
-  .mobile-nav-actions button { width:100%; color:var(--green); font-weight:800; }
+  .mobile-nav-actions { display:flex; flex-direction:column; gap:8px; border-bottom:1px solid #e5e9e3; margin:0 0 4px; padding:0 0 12px; }
+  .mobile-nav-actions button { width:100%; min-height:48px; text-align:left; padding:0 14px; border-radius:12px; font-size:16px; font-weight:800; }
+  .mobile-nav-actions .mobile-nav-primary { border:1px solid var(--green); background:var(--green); color:white; }
+  .mobile-nav-actions .mobile-nav-secondary { border:1px solid #d7dfd8; background:#f8faf7; color:var(--dark); }
   .menu-button { display:grid; place-items:center; }
   .hero { min-height:700px; padding-top:52px; }
   .hero h1 { letter-spacing:-3px; }

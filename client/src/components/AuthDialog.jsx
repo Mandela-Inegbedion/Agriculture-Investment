@@ -131,7 +131,7 @@ export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClos
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="primary dialog-submit" disabled={submitting || (isRegister && (!countryCode || !phoneNumber || !passwordRules.every(([, passed]) => passed) || password !== confirmPassword))}>
-            {submitting ? <><LoaderCircle className="auth-spinner" size={18} aria-hidden="true" />{isRegister ? 'Creating account...' : 'Signing in...'}</> : isRegister ? 'Create account' : 'Sign in'}
+            {submitting ? <><LoaderCircle className="button-spinner" size={18} aria-hidden="true" />{isRegister ? 'Creating account...' : 'Signing in...'}</> : isRegister ? 'Create account' : 'Sign in'}
           </button>
         </form>
         <p className="dialog-switch">
