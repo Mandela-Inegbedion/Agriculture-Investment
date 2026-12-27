@@ -160,7 +160,7 @@ function App() {
     <div className="site">
       <header className="header">
         <button className="brand" onClick={() => scrollTo('home')} aria-label="Go to home">
-          <span className="brand-mark"><Leaf size={21} strokeWidth={2.4} /></span>
+          <img className="brand-logo-mark" src="/agronuvia-mark.png" alt="" />
           <span>AgroNuvia</span>
         </button>
 
@@ -403,7 +403,7 @@ function App() {
       <footer className="footer">
         <div className="footer-brand">
           <button className="brand" onClick={() => scrollTo('home')}>
-            <span className="brand-mark"><Leaf size={21} /></span>
+            <img className="brand-logo-mark" src="/agronuvia-mark.png" alt="" />
             <span>AgroNuvia</span>
           </button>
           <p>Connecting investors with sustainable agricultural opportunities around the world.</p>

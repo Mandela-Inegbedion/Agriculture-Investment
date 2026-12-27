@@ -62,6 +62,7 @@ button { cursor: pointer; }
   display: grid;
   place-items: center;
 }
+.brand-logo-mark { width:46px; height:46px; flex:none; object-fit:contain; }
 .nav { display: flex; align-items: center; gap: 24px; }
 .nav button, .footer-links button {
   border: 0;
@@ -687,6 +688,7 @@ button { cursor: pointer; }
   .header { padding:0 16px; }
   .brand { font-size:19px; }
   .brand-mark { width:34px; height:34px; }
+  .brand-logo-mark { width:40px; height:40px; }
   .hero { min-height:620px; padding-top:36px; }
   .hero-copy { padding:0 16px; }
   .eyebrow { font-size:10px; }
