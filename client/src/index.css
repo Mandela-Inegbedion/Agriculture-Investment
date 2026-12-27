@@ -391,6 +391,10 @@ button { cursor: pointer; }
 .auth-dialog .dialog-form { gap:8px; margin-top:12px; }
 .auth-dialog .dialog-switch { margin-top:8px; }
 .name-fields, .country-phone-fields, .password-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.phone-input-wrap { display:flex; align-items:center; gap:9px; min-height:49px; padding:0 14px; border:1px solid #d8e2d9; border-radius:12px; background:white; }
+.phone-prefix { flex:none; color:var(--dark); font-weight:700; }
+.phone-input-wrap input { min-width:0; flex:1; border:0; outline:0; padding:0; background:transparent; }
+.phone-input-wrap:focus-within { border-color:var(--green); box-shadow:0 0 0 2px rgba(0,107,50,.1); }
 .password-input-wrap { position:relative; display:block; }
 .password-input-wrap input { padding-right:42px; }
 .password-toggle {
@@ -592,7 +596,7 @@ button { cursor: pointer; }
 .legal-dialog .dialog-submit { margin-top:8px; width:100%; }
 
 .support-widget { position:fixed; right:22px; bottom:22px; z-index:75; display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
-.support-launcher { min-height:54px; border:0; border-radius:30px; background:var(--green); color:white; padding:0 20px; box-shadow:0 10px 30px rgba(0,65,30,.28); display:flex; align-items:center; justify-content:center; gap:9px; font-size:13px; font-weight:800; }
+.support-launcher { width:54px; height:54px; min-height:54px; border:0; border-radius:50%; background:var(--green); color:white; padding:0; box-shadow:0 10px 30px rgba(0,65,30,.28); display:flex; align-items:center; justify-content:center; }
 .support-launcher:hover { background:#005627; transform:translateY(-1px); }
 .support-panel { width:min(360px,calc(100vw - 32px)); height:min(480px,calc(100dvh - 110px)); min-height:320px; overflow:hidden; border:1px solid #e1e8e1; border-radius:18px; background:white; box-shadow:0 20px 60px rgba(15,48,29,.22); display:flex; flex-direction:column; }
 .support-header { min-height:66px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--dark); color:white; }
@@ -742,7 +746,7 @@ button { cursor: pointer; }
   .admin-reply-form { flex-direction:column; }
   .admin-reply-form button { min-height:42px; }
   .support-widget { right:12px; bottom:12px; }
-  .support-launcher { min-height:48px; padding:0 16px; }
+  .support-launcher { width:48px; height:48px; min-height:48px; }
   .account-investment { flex-direction:column; }
   .account-investment div:last-child { text-align:left; }
   .footer { grid-template-columns:1fr; padding-top:70px; }

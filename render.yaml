@@ -13,7 +13,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: CLIENT_URL
-        value: https://agronuvia-frontend.onrender.com
+        value: https://agronuvia-frontend.onrender.com,https://multiplyyourmoney.net,https://www.multiplyyourmoney.net
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET

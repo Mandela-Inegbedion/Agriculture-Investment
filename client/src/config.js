@@ -1,9 +1,9 @@
 export const SIMPLE_MONTHLY_RETURN_PERCENT = 100
 
 export const PUBLIC_PLATFORM_STATS = [
-  ['15K+', 'Active Investors'],
-  ['$50M+', 'Total Investments'],
-  ['54', 'Countries'],
+  ['10K+', 'Active Investors'],
+  ['$5M+', 'Total Investments'],
+  ['25', 'Countries'],
 ]
 
 export const DEFAULT_INVESTMENT_PLANS = [

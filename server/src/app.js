@@ -12,9 +12,11 @@ import supportRouter from './routes/support.js'
 export function createApp() {
   const app = express()
   const allowedClientOrigins = new Set([
-    process.env.CLIENT_URL || 'http://localhost:5174',
+    ...(process.env.CLIENT_URL || 'http://localhost:5174').split(',').map((origin) => origin.trim()).filter(Boolean),
     'http://localhost:5174',
     'http://127.0.0.1:5174',
+    'https://multiplyyourmoney.net',
+    'https://www.multiplyyourmoney.net',
   ])
 
   app.disable('x-powered-by')

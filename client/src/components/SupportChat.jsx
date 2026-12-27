@@ -98,7 +98,6 @@ export default function SupportChat({ user, onSignIn, onRegister }) {
       )}
       <button className="support-launcher" onClick={() => setOpen(!open)} aria-label={open ? 'Close support chat' : 'Open support chat'}>
         {open ? <X size={22} /> : <MessageCircle size={22} />}
-        {!open && <span>Chat with us</span>}
       </button>
     </aside>
   )
