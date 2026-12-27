@@ -71,7 +71,7 @@ export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClos
     <div className="dialog-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="dialog auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <button className="dialog-close" onClick={onClose} aria-label="Close"><X size={20} /></button>
-        <img className="dialog-logo" src="/favicon.svg" alt="AgroNuvia" />
+        <img className="dialog-logo" src="/agronuvia-mark.png" alt="" />
         <p className="section-kicker">{isRegister ? 'Create your account' : 'Welcome back'}</p>
         <h2 id="auth-title">{isRegister ? 'Start growing with AgroNuvia' : 'Sign in to AgroNuvia'}</h2>
         <form onSubmit={submit} className="dialog-form">

@@ -387,7 +387,7 @@ button { cursor: pointer; }
   scrollbar-width:none;
 }
 .auth-dialog::-webkit-scrollbar { display:none; }
-.dialog-logo { display:block; width:42px; height:42px; border-radius:13px; margin-bottom:12px; }
+.dialog-logo { display:block; width:48px; height:48px; object-fit:contain; margin-bottom:12px; }
 .auth-dialog h2 { font-size:27px; margin:5px 0 0; }
 .auth-dialog .dialog-form { gap:8px; margin-top:12px; }
 .auth-dialog .dialog-switch { margin-top:8px; }
