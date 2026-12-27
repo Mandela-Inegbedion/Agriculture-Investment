@@ -91,6 +91,7 @@ function App() {
   const [projects, setProjects] = useState([])
   const [newsletterMessage, setNewsletterMessage] = useState('')
   const [newsletterError, setNewsletterError] = useState('')
+  const [authNotice, setAuthNotice] = useState('')
   const featuredProjects = projects.length > 0 ? projects.slice(0, 3) : projectPreviews
   const showingProjectPreviews = projects.length === 0
 
@@ -108,6 +109,12 @@ function App() {
     api.get('/projects').then(({ data }) => setProjects(data.projects)).catch(() => {})
   }, [])
 
+  useEffect(() => {
+    if (!authNotice) return undefined
+    const timeoutId = window.setTimeout(() => setAuthNotice(''), 5000)
+    return () => window.clearTimeout(timeoutId)
+  }, [authNotice])
+
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
     setMenuOpen(false)
@@ -122,8 +129,9 @@ function App() {
     }
   }
 
-  function finishAuthentication(authenticatedUser) {
+  function finishAuthentication(authenticatedUser, registered = false) {
     setUser(authenticatedUser)
+    setAuthNotice(registered ? 'Registration successful. Your account is ready.' : '')
     setAuthOpen(false)
   }
 
@@ -418,6 +426,7 @@ function App() {
           onClose={() => setAuthOpen(false)}
         />
       )}
+      {authNotice && <div className="auth-success-toast" role="status" aria-live="polite">{authNotice}</div>}
       {accountOpen && user && <AccountDialog user={user} onClose={() => setAccountOpen(false)} onLogout={signOut} />}
       {adminOpen && user?.role === 'ADMIN' && <AdminDialog onClose={() => setAdminOpen(false)} onLogout={signOut} />}
       {selectedPlan && user && <InvestmentDialog plan={selectedPlan} onClose={() => setSelectedPlan(null)} />}

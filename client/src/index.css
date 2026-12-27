@@ -394,7 +394,11 @@ button { cursor: pointer; }
 .phone-input-wrap { display:flex; align-items:center; gap:9px; min-height:49px; padding:0 14px; border:1px solid #d8e2d9; border-radius:12px; background:white; }
 .phone-prefix { flex:none; color:var(--dark); font-weight:700; }
 .phone-input-wrap input { min-width:0; flex:1; border:0; outline:0; padding:0; background:transparent; }
+.phone-input-wrap input:disabled { color:var(--muted); cursor:not-allowed; }
 .phone-input-wrap:focus-within { border-color:var(--green); box-shadow:0 0 0 2px rgba(0,107,50,.1); }
+.auth-spinner { animation:auth-spin .8s linear infinite; }
+@keyframes auth-spin { to { transform:rotate(360deg); } }
+.auth-success-toast { position:fixed; top:20px; right:20px; z-index:120; max-width:min(420px,calc(100vw - 32px)); padding:14px 18px; border:1px solid #b9dec6; border-radius:12px; background:#effaf2; color:#075c2d; box-shadow:0 12px 35px rgba(15,48,29,.18); font-weight:700; }
 .password-input-wrap { position:relative; display:block; }
 .password-input-wrap input { padding-right:42px; }
 .password-toggle {

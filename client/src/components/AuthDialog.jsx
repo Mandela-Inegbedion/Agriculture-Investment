@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Eye, EyeOff, X } from 'lucide-react'
+import { Eye, EyeOff, LoaderCircle, X } from 'lucide-react'
 import api from '../services/api'
 
 const countryCodes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ')
@@ -22,7 +22,7 @@ const countries = countryCodes
 export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClose }) {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
-  const [countryCode, setCountryCode] = useState('NG')
+  const [countryCode, setCountryCode] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -43,6 +43,10 @@ export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClos
   async function submit(event) {
     event.preventDefault()
     setError('')
+    if (isRegister && (!countryCode || !phoneNumber)) {
+      setError('Select your country and enter your phone number.')
+      return
+    }
     if (isRegister && password !== confirmPassword) {
       setError('Passwords do not match.')
       return
@@ -55,7 +59,7 @@ export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClos
         password,
       })
       window.localStorage.setItem('agronuvia-token', data.token)
-      onAuthenticated(data.user)
+      onAuthenticated(data.user, isRegister)
     } catch (requestError) {
       setError(requestError.response?.data?.error || 'We could not reach the server. Please try again.')
     } finally {
@@ -84,15 +88,15 @@ export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClos
           {isRegister && (
             <div className="country-phone-fields">
               <label>Country
-                <select autoComplete="country-name" required value={countryCode} onChange={(event) => setCountryCode(event.target.value)}>
+                <select autoComplete="country-name" required value={countryCode} onChange={(event) => { setCountryCode(event.target.value); setPhoneNumber('') }}>
                   <option value="" disabled>Select country</option>
                   {countries.map(({ code, name }) => <option value={code} key={code}>{name}</option>)}
                 </select>
               </label>
               <label>Phone number
                 <span className="phone-input-wrap">
-                  <span className="phone-prefix" aria-label={`Country calling code +${countryCallingCodes[countryCode]}`}>+{countryCallingCodes[countryCode]}</span>
-                  <input autoComplete="tel-national" type="tel" inputMode="numeric" required maxLength={15 - countryCallingCodes[countryCode].length} value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value.replace(/\D/g, ''))} placeholder="Phone number" />
+                  {countryCode && <span className="phone-prefix" aria-label={`Country calling code +${countryCallingCodes[countryCode]}`}>+{countryCallingCodes[countryCode]}</span>}
+                  <input autoComplete="tel-national" type="tel" inputMode="numeric" required disabled={!countryCode} maxLength={countryCode ? 15 - countryCallingCodes[countryCode].length : 15} value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value.replace(/\D/g, ''))} placeholder={countryCode ? 'Phone number' : 'Select country first'} />
                 </span>
               </label>
             </div>
@@ -126,7 +130,9 @@ export default function AuthDialog({ mode, onModeChange, onAuthenticated, onClos
             </ul>
           )}
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="primary dialog-submit" disabled={submitting || (isRegister && (!passwordRules.every(([, passed]) => passed) || password !== confirmPassword))}>{submitting ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}</button>
+          <button className="primary dialog-submit" disabled={submitting || (isRegister && (!countryCode || !phoneNumber || !passwordRules.every(([, passed]) => passed) || password !== confirmPassword))}>
+            {submitting ? <><LoaderCircle className="auth-spinner" size={18} aria-hidden="true" />{isRegister ? 'Creating account...' : 'Signing in...'}</> : isRegister ? 'Create account' : 'Sign in'}
+          </button>
         </form>
         <p className="dialog-switch">
           {isRegister ? 'Already have an account?' : 'New to AgroNuvia?'}
