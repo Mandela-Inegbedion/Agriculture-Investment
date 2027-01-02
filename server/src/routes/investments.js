@@ -10,16 +10,6 @@ const createSchema = z.object({
   amountUsd: z.coerce.number().finite().positive().max(100000000),
 })
 const proofSchema = z.object({ imageData: z.string().min(100).max(7_000_000).regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/) })
-const addOneCalendarMonth = (date) => {
-  const result = new Date(date)
-  const day = result.getDate()
-  result.setDate(1)
-  result.setMonth(result.getMonth() + 1)
-  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate()
-  result.setDate(Math.min(day, lastDay))
-  return result
-}
-
 async function matureInvestments(userId) {
   const due = await prisma.investment.findMany({
     where: { userId, status: 'ACTIVE', maturesAt: { lte: new Date() } },
@@ -75,7 +65,7 @@ router.get('/', async (request, response, next) => {
     const investments = await prisma.investment.findMany({
       where: { userId: request.user.id },
       include: {
-        plan: { select: { name: true, durationMonths: true } },
+        plan: { select: { name: true, durationWeeks: true } },
         project: { select: { name: true } },
         payments: {
           select: { id: true, receivingAddress: true, status: true, proofSubmittedAt: true, expiresAt: true },
@@ -131,7 +121,7 @@ router.post('/', validateBody(createSchema), async (request, response, next) => 
           },
         },
       },
-      include: { payments: true, plan: { select: { name: true, durationMonths: true } } },
+      include: { payments: true, plan: { select: { name: true, durationWeeks: true } } },
     })
 
     return response.status(201).json({

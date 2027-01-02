@@ -7,8 +7,8 @@ export const PUBLIC_PLATFORM_STATS = [
 ]
 
 export const DEFAULT_INVESTMENT_PLANS = [
-  { id: 'starter', name: 'Starter', minimumAmountUsd: '100.00', maximumAmountUsd: '499.00', durationMonths: 1 },
-  { id: 'growth', name: 'Growth', minimumAmountUsd: '500.00', maximumAmountUsd: '1999.00', durationMonths: 1 },
-  { id: 'premium', name: 'Premium', minimumAmountUsd: '2000.00', maximumAmountUsd: '4999.00', durationMonths: 1 },
-  { id: 'enterprise', name: 'Enterprise', minimumAmountUsd: '5000.00', maximumAmountUsd: null, durationMonths: 1 },
+  { id: 'starter', name: 'Starter', minimumAmountUsd: '100.00', maximumAmountUsd: '499.00', durationWeeks: 4 },
+  { id: 'growth', name: 'Growth', minimumAmountUsd: '500.00', maximumAmountUsd: '1999.00', durationWeeks: 4 },
+  { id: 'premium', name: 'Premium', minimumAmountUsd: '2000.00', maximumAmountUsd: '4999.00', durationWeeks: 4 },
+  { id: 'enterprise', name: 'Enterprise', minimumAmountUsd: '5000.00', maximumAmountUsd: null, durationWeeks: 4 },
 ]

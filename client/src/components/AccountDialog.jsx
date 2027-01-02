@@ -75,7 +75,7 @@ export default function AccountDialog({ user, onClose, onLogout }) {
         <article className="account-balance account-principal">
           <span>Investment principal</span>
           <strong>${money(investmentPrincipal)}</strong>
-          <small>Principal appears after you submit your transfer screenshot. Profit is credited after the one-month term.</small>
+          <small>Principal appears after you submit your transfer screenshot. Profit is credited after the 4-week term.</small>
         </article>
         <article className="account-balance">
           <span>Available after maturity</span>

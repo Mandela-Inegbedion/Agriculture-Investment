@@ -5,13 +5,9 @@ import { requireAdmin, requireAuth } from '../middleware/auth.js'
 import { validateBody } from '../middleware/validate.js'
 
 const router = Router()
-const addOneCalendarMonth = (date) => {
+const addFourWeeks = (date) => {
   const result = new Date(date)
-  const day = result.getDate()
-  result.setDate(1)
-  result.setMonth(result.getMonth() + 1)
-  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate()
-  result.setDate(Math.min(day, lastDay))
+  result.setDate(result.getDate() + 28)
   return result
 }
 const bitcoinAddressSchema = z.object({
@@ -138,7 +134,7 @@ router.post('/payment-reviews/:paymentId/approve', async (request, response, nex
         data: { status: 'CONFIRMED', confirmations: 1, verifiedAt: new Date() },
       })
       const startsAt = new Date()
-      const maturesAt = addOneCalendarMonth(startsAt)
+      const maturesAt = addFourWeeks(startsAt)
       await transaction.investment.update({
         where: { id: payment.investmentId },
         data: { status: 'ACTIVE', startsAt, maturesAt },

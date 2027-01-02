@@ -38,6 +38,6 @@ Render's free API service can spin down when idle. The first request after idle 
 
 ## Investment payments
 
-Users create an investment payment request, transfer to the configured Bitcoin address, and submit a payment screenshot. The admin reviews the screenshot and approves the payment. The one-month investment period begins at approval. Users can request withdrawals after maturity; admins mark them paid after sending the payout.
+Users create an investment payment request, transfer to the configured Bitcoin address, and submit a payment screenshot. The admin reviews the screenshot and approves the payment. The 4-week investment period begins at approval. Users can request withdrawals after maturity; admins mark them paid after sending the payout.
 
 The displayed simple monthly return is configured in `client/src/config.js`.

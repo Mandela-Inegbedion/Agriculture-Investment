@@ -108,8 +108,8 @@ export default function InvestmentDialog({ plan, onClose }) {
                 <input type="number" min={plan.minimumAmountUsd} max={plan.maximumAmountUsd || undefined} step="0.01" value={investmentAmount} onChange={(event) => setInvestmentAmount(event.target.value)} required />
               </label>
               <div className="return-preview">
-                <span>Profit after one month</span><strong>${amount(returnAmounts(investmentAmount, returnPercent).profit)}</strong>
-                <span>Total after one month</span><strong>${amount(returnAmounts(investmentAmount, returnPercent).total)}</strong>
+                <span>Profit after 4 weeks</span><strong>${amount(returnAmounts(investmentAmount, returnPercent).profit)}</strong>
+                <span>Total after 4 weeks</span><strong>${amount(returnAmounts(investmentAmount, returnPercent).total)}</strong>
               </div>
               <button className="primary dialog-submit" disabled={busy} aria-busy={busy}>
                 {busy ? <><LoaderCircle className="button-spinner" size={18} aria-hidden="true" />Preparing payment...</> : 'Continue to payment'}
@@ -122,8 +122,8 @@ export default function InvestmentDialog({ plan, onClose }) {
             <h2 id="invest-title">{investment.status === 'ACTIVE' ? 'Payment confirmed' : 'Send Bitcoin to continue'}</h2>
             <div className="invoice-summary">
               <span>Investment amount</span><strong>${amount(investment.amountUsd)}</strong>
-              <span>Profit after one month</span><strong>${amount(currentReturn.profit)}</strong>
-              <span>Total after one month</span><strong>${amount(currentReturn.total)}</strong>
+              <span>Profit after 4 weeks</span><strong>${amount(currentReturn.profit)}</strong>
+              <span>Total after 4 weeks</span><strong>${amount(currentReturn.total)}</strong>
             </div>
             {investment.status !== 'ACTIVE' && (
               <>

@@ -13,11 +13,11 @@ router.get('/plans', async (_request, response, next) => {
         name: true,
         minimumAmountUsd: true,
         maximumAmountUsd: true,
-        durationMonths: true,
+        durationWeeks: true,
         projectedReturnInfo: true,
       },
     })
-    return response.json({ plans: plans.map((plan) => ({ ...plan, durationMonths: 1 })) })
+    return response.json({ plans: plans.map((plan) => ({ ...plan, durationWeeks: 4 })) })
   } catch (error) {
     return next(error)
   }

@@ -2,10 +2,10 @@ import { prisma } from './db.js'
 import bcrypt from 'bcryptjs'
 
 const defaultPlans = [
-  { name: 'Starter', minimumAmountUsd: '100.00', maximumAmountUsd: '499.00', durationMonths: 1 },
-  { name: 'Growth', minimumAmountUsd: '500.00', maximumAmountUsd: '1999.00', durationMonths: 1 },
-  { name: 'Premium', minimumAmountUsd: '2000.00', maximumAmountUsd: '4999.00', durationMonths: 1 },
-  { name: 'Enterprise', minimumAmountUsd: '5000.00', maximumAmountUsd: null, durationMonths: 1 },
+  { name: 'Starter', minimumAmountUsd: '100.00', maximumAmountUsd: '499.00', durationWeeks: 4 },
+  { name: 'Growth', minimumAmountUsd: '500.00', maximumAmountUsd: '1999.00', durationWeeks: 4 },
+  { name: 'Premium', minimumAmountUsd: '2000.00', maximumAmountUsd: '4999.00', durationWeeks: 4 },
+  { name: 'Enterprise', minimumAmountUsd: '5000.00', maximumAmountUsd: null, durationWeeks: 4 },
 ]
 
 export async function initializePlatform() {

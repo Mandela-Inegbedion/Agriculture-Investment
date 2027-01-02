@@ -86,7 +86,7 @@ model InvestmentPlan {
   name                String
   minimumAmountUsd    Decimal            @db.Decimal(18, 2)
   maximumAmountUsd    Decimal?           @db.Decimal(18, 2)
-  durationMonths      Int
+  durationWeeks       Int
   projectedReturnInfo Json
   active              Boolean            @default(true)
   investments         Investment[]
