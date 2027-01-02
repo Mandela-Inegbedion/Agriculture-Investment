@@ -286,7 +286,7 @@ function App() {
                 <p className="plan-range"><strong>${Number(plan.name === 'Starter' ? 50 : plan.minimumAmountUsd).toLocaleString('en-US')}</strong>{plan.maximumAmountUsd ? ` – $${Number(plan.maximumAmountUsd).toLocaleString('en-US')}` : ' and above'} <span>investment amount</span></p>
                 <div className="plan-details">
                   <div><span>Investment duration</span><strong>4 weeks</strong></div>
-                  <div><span>Monthly profit</span><strong>{SIMPLE_MONTHLY_RETURN_PERCENT}%</strong></div>
+                  <div><span>Profit after 4 weeks</span><strong>{SIMPLE_MONTHLY_RETURN_PERCENT}%</strong></div>
                 </div>
                 <button className={index === 1 ? 'plan-button filled' : 'plan-button'} onClick={() => beginInvestment(plan)}>Invest Now <ArrowRight size={16} /></button>
               </article>
